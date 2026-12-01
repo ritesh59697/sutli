@@ -8,7 +8,7 @@ Pick a prediction market and a line. Sign one close order in advance. When the o
 
 > On 10 October 2025, a 100% US tariff on China was announced, and more than **$19 billion** of leveraged crypto positions were force-closed within 24 hours, across about 1.6 million traders (CoinGlass data, via [Cointelegraph](https://cointelegraph.com/news/19b-crypto-market-crash-leverage-china-tariffs) and [Bloomberg](https://finance.yahoo.com/news/record-19bn-crypto-crash-exposes-194741410.html)). Stop losses and liquidations act on price, after the move. Sutli lets a trader tie the exit to the event itself, as priced by a prediction market.
 
-Built for the Solana Foundation **Perps and Prediction Markets** hackathon (Nov–Dec 2026).
+Built for the Solana Foundation **Perps and Prediction Markets** hackathon (1 to 8 December 2026).
 
 ## Judges: start here
 
@@ -126,7 +126,7 @@ render.yaml    keeper deployment (Render Blueprint)
 
 Jupiter Perpetuals · PREDICT pm-AMM (`@pm-amm/sdk`) · Lighthouse · Kalshi and Polymarket public APIs · Helius RPC · `@solana/web3.js` · Anchor · Hono · Vite and React.
 
-Started on 21 November 2026 for this hackathon. All code in this repository was written during the event.
+Built for this hackathon, starting on 21 November 2026, before its official launch on 1 December 2026. It is entirely original work, with no code reused from earlier projects; the commit history shows every step.
 
 ## License
 
