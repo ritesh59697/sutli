@@ -66,4 +66,14 @@ export async function fetchOdds(src: OddsSource, conns?: Partial<Record<"mainnet
   };
 }
 
+/** Earliest still-open Kalshi market in a series whose ticker ends with `suffix` (e.g. the next Fed meeting). */
+export async function nextKalshiMarket(series: string, suffix: string): Promise<string | null> {
+  const { markets } = await getJson(`${config.odds.kalshiBase}/markets?series_ticker=${encodeURIComponent(series)}&status=open&limit=200`);
+  const now = Date.now();
+  const open = (markets as { ticker: string; close_time: string }[])
+    .filter(m => m.ticker.endsWith(suffix) && Date.parse(m.close_time) > now)
+    .sort((a, b) => Date.parse(a.close_time) - Date.parse(b.close_time));
+  return open[0]?.ticker ?? null;
+}
+
 export const sourceKey = (s: OddsSource) => (s.kind === "pmamm" ? `pmamm:${s.cluster}:${s.id}` : `${s.kind}:${s.id}`);

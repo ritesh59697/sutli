@@ -7,7 +7,11 @@ import { accountLink, keeper, pct } from "./lib";
 
 const maxFeeSol = config.priorityFee.maxPriorityLamports / 1e9;
 
-interface ProofOdds { id: string; label: string; bid: number | null; ask: number | null; liquidityUsd: number }
+interface ProofOdds { id: string; label: string; bid: number | null; ask: number | null; liquidityUsd: number; closesAt?: string }
+
+/** "Dec 9" for the Fed market the keeper is tracking; it rolls to the next meeting by itself. */
+const meetingDate = (o: ProofOdds | null | undefined) =>
+  o?.closesAt ? new Date(o.closesAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : null;
 interface Proof { fed: ProofOdds | null; demo: ProofOdds | null; lastDryRun: { at: number; ok: boolean; unitsConsumed: number | null } | null; at: number }
 
 function useProof() {
@@ -58,7 +62,7 @@ function TaglineReveal({ text }: { text: string }) {
  * Hero product shot: a styled rendition of the Try it panel playing the core moment on a loop.
  * It is labelled as an illustration; the live panel sits further down the page.
  */
-function HeroShot({ units }: { units: number | null }) {
+function HeroShot({ units, meeting }: { units: number | null; meeting: string | null }) {
   const LINE = 60;
   const frames = [
     { bid: 48.2, state: "waiting" as const },
@@ -81,7 +85,7 @@ function HeroShot({ units }: { units: number | null }) {
       <div className="shot-body">
         <div className="shot-row">
           <div>
-            <div className="shot-k">Fed hikes by more than 25bp on Dec 9?</div>
+            <div className="shot-k">Fed hikes by more than 25bp {meeting ? `on ${meeting}` : "at the next meeting"}?</div>
             <div className="shot-v mono">{f.bid.toFixed(1)}%</div>
           </div>
           <span className={`tag ${over ? "fired" : "armed"}`}>{over ? "line crossed" : "watching"}</span>
@@ -116,7 +120,7 @@ function ProofStrip({ proof, failed, onTry }: { proof: Proof | null; failed: boo
   return (
     <section className="proof-strip" aria-label="Live numbers">
       <div className="proof-cell">
-        <div className="proof-k"><span className="live-dot" aria-hidden /> Kalshi · Fed hikes &gt;25bp on Dec 9</div>
+        <div className="proof-k"><span className="live-dot" aria-hidden /> Kalshi · Fed hikes &gt;25bp {meetingDate(proof?.fed) ? `on ${meetingDate(proof?.fed)}` : "at the next meeting"}</div>
         {loading ? <div className="skel" /> : proof?.fed ? (
           <div className="proof-v mono">{pct(proof.fed.bid)} <span className="hint">bid</span> / {pct(proof.fed.ask)} <span className="hint">ask</span></div>
         ) : <div className="hint">Unavailable right now</div>}
@@ -146,12 +150,12 @@ function FedStory({ fed }: { fed: ProofOdds | null }) {
   return (
     <Reveal as="section" className="band">
       <p className="eyebrow">Worked example</p>
-      <h2 className="section-h">A SOL long into the Fed's December decision</h2>
+      <h2 className="section-h">A SOL long into the next Fed decision</h2>
       <ol className="timeline">
         <li>
           <span className="when mono">Before</span>
           <div><h3>You hold a 5x SOL long</h3>
-            <p>A 25bp hike is priced in. A bigger one is not. Kalshi has the odds of a hike above 25bp on Dec 9 at <strong className="mono">{fed ? pct(fed.bid) : "a few percent"}</strong> right now.</p></div>
+            <p>A 25bp hike is priced in. A bigger one is not. Kalshi has the odds of a hike above 25bp {meetingDate(fed) ? `on ${meetingDate(fed)}` : "at the next meeting"} at <strong className="mono">{fed ? pct(fed.bid) : "a few percent"}</strong> right now.</p></div>
         </li>
         <li>
           <span className="when mono">Arm</span>
@@ -164,7 +168,7 @@ function FedStory({ fed }: { fed: ProofOdds | null }) {
             <p>Say a hot inflation print pushes the odds past 20%. The keeper sees the line hold, simulates your order, and sends it. Jupiter closes the position at its oracle price.</p></div>
         </li>
         <li>
-          <span className="when mono">Dec 9</span>
+          <span className="when mono">{meetingDate(fed) ?? "Decision"}</span>
           <div><h3>The decision lands</h3>
             <p>If the odds never moved, nothing happened and your long rode through. If they did, you were already out.</p></div>
         </li>
@@ -204,7 +208,7 @@ export function Landing({ onTry }: { onTry: () => void }) {
           </div>
           <p className="proof"><ShieldCheck size={14} aria-hidden /> Every order is simulated on Solana mainnet before the keeper accepts it.</p>
         </div>
-        <HeroShot units={proof?.lastDryRun?.ok ? proof.lastDryRun.unitsConsumed : null} />
+        <HeroShot units={proof?.lastDryRun?.ok ? proof.lastDryRun.unitsConsumed : null} meeting={meetingDate(proof?.fed)} />
       </section>
 
       <ProofStrip proof={proof} failed={failed} onTry={onTry} />

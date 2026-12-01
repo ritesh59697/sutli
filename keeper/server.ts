@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { randomUUID } from "node:crypto";
 import { config } from "../src/core/config";
-import { fetchOdds, sourceKey, type Odds, type OddsSource } from "../src/core/odds";
+import { fetchOdds, nextKalshiMarket, sourceKey, type Odds, type OddsSource } from "../src/core/odds";
 import { conditionMet, type Trigger } from "../src/core/trigger";
 import { checkArmShape, describeTx, fromB64, readNonce } from "../src/core/order";
 import { fetchPosition } from "../src/core/jupiter";
@@ -181,11 +181,20 @@ app.post("/demo/push/:dir", async c => {
 });
 app.post("/demo/dryrun", async c => { try { return c.json(await demo.dryRun()); } catch (e) { return demoErr(c, e); } });
 
+/** The example Fed market rolls forward by itself: the next open meeting in the configured series. */
+let fedCache: { at: number; ticker: string } | null = null;
+async function fedTicker(): Promise<string> {
+  if (fedCache && Date.now() - fedCache.at < config.examples.kalshiResolveCacheMs) return fedCache.ticker;
+  const t = await nextKalshiMarket(config.examples.kalshiSeries, config.examples.kalshiSuffix).catch(() => null);
+  fedCache = { at: Date.now(), ticker: t ?? fedCache?.ticker ?? config.examples.kalshi };
+  return fedCache.ticker;
+}
+
 /** Live numbers for the landing page, cached briefly so page views never hammer the odds sources. */
 let proofCache: { at: number; body: unknown } | null = null;
 app.get("/proof", async c => {
   if (proofCache && Date.now() - proofCache.at < config.proof.cacheMs) return c.json(proofCache.body);
-  const fedSrc: OddsSource = { kind: "kalshi", id: config.examples.kalshi };
+  const fedSrc: OddsSource = { kind: "kalshi", id: await fedTicker() };
   const market = demo.demoMarket();
   const [fed, demoOdds] = await Promise.all([
     fetchOdds(fedSrc, oddsConns).catch(() => null),

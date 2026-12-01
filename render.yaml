@@ -18,8 +18,8 @@ services:
       - key: DEMO_KEYPAIR_JSON
         sync: false
       - key: DEMO_MARKET
-        value: J7x7kfYz7PNMWuVGFwP3tnRfGeK9sV6KUYCfeU3mgvUy
+        value: aNn5LN8ttmxAymucEnAGMDrMDSHxACivXKJ5B25X71C
       - key: DEMO_MARKET_NAME
-        value: "Sutli demo: SOL above $75 at 12-05 21:00 UTC?"
+        value: "Sutli demo: SOL above $74 at 12-20 21:00 UTC?"
       - key: ALLOWED_ORIGIN
         value: https://sutli-app.vercel.app,http://localhost:5201

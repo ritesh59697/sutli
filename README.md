@@ -81,7 +81,7 @@ Before storing an order the keeper checks: fully signed; exactly the six instruc
 | What | Where |
 |---|---|
 | Live app and keeper | https://sutli-app.vercel.app · https://sutli-keeper.onrender.com/health |
-| Our pm-AMM demo market (devnet) | [`J7x7kfYz…gvUy`](https://solscan.io/account/J7x7kfYz7PNMWuVGFwP3tnRfGeK9sV6KUYCfeU3mgvUy?cluster=devnet), created in [this transaction](https://solscan.io/tx/4HRhHAkqypvmvJ7wbWRqaGFP2KAVr6C6dT5wP1nfBdyW13hdh6nPtPV8uo3hy9SkyF3bQ87wTDjznJE9tJ5wXHsV?cluster=devnet) |
+| Our pm-AMM demo market (devnet) | [`aNn5LN8t…X71C`](https://solscan.io/account/aNn5LN8ttmxAymucEnAGMDrMDSHxACivXKJ5B25X71C?cluster=devnet), created in [this transaction](https://solscan.io/tx/3n2xvtMNYMitR1TJvxEcL9YvxChGP9JiunBgM8KqRtregx91c8Qa9LHGLh5CjS6feUvY3y16rZtKUPKvANsYt2m1?cluster=devnet); it stays open until 20 December, past the end of judging |
 | A Phantom-signed durable nonce transaction, unchanged by the wallet thanks to our own priority fee (devnet) | [`25rzukqt…uf4Pr`](https://solscan.io/tx/25rzukqtuuzzhcY7mvPU34PCb9KdPGxroMLqXiMW99Uky9s4WzXJ2SSqtkyRxL3LHYMNiCkcN6WZ4t5cNzmuf4Pr?cluster=devnet) |
 | Close request built for a live mainnet position simulates | `spike/spike.ts` (long and short positions, `err: null`) |
 | Lighthouse pin: same position passes, reopened position fails (error 6001) | `spike/sim-pin.ts`, run against live mainnet positions |

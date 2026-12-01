@@ -27,6 +27,9 @@ export function ArmFlow({ onArmed }: { onArmed: () => void }) {
   const [holdPolls, setHoldPolls] = useState(config.trigger.defaultHoldPolls);
   const [minLiq, setMinLiq] = useState(config.trigger.defaultMinLiquidityUsd);
   const [odds, setOdds] = useState<Odds | null>(null);
+  // Example ticker: the next open Fed meeting market, as tracked by the keeper.
+  const [fedExample, setFedExample] = useState(config.examples.kalshi);
+  useEffect(() => { keeper<{ fed?: { id: string } | null }>("/proof").then(p => p.fed?.id && setFedExample(p.fed.id)).catch(() => {}); }, []);
 
   const [nonce, setNonce] = useState<{ account: string; value: string; sig: string } | null>(null);
   const [signed, setSigned] = useState<{ tx: Transaction; decoded: DecodedIx[] } | null>(null);
@@ -153,7 +156,7 @@ export function ArmFlow({ onArmed }: { onArmed: () => void }) {
             <div className="field">
               <label htmlFor="mid">{kind === "kalshi" ? "Market ticker" : kind === "pmamm" ? "Market address" : "Market id"}</label>
               <input id="mid" value={marketId} onChange={e => { setMarketId(e.target.value); setOdds(null); }}
-                placeholder={kind === "kalshi" ? `e.g. ${config.examples.kalshi}` : kind === "pmamm" ? "pm-AMM market account" : `e.g. ${config.examples.polymarket}`} />
+                placeholder={kind === "kalshi" ? `e.g. ${fedExample}` : kind === "pmamm" ? "pm-AMM market account" : `e.g. ${config.examples.polymarket}`} />
             </div>
             <div className="field" style={{ flex: "0 0 auto" }}>
               <button className="btn" onClick={loadOdds} disabled={!marketId || busy === "odds"}>

@@ -39,7 +39,13 @@
   "explorer": "https://solscan.io",
   "repoUrl": "https://github.com/ritesh59697/sutli",
   "proof": { "cacheMs": 20000 },
-  "examples": { "kalshi": "KXFEDDECISION-26DEC-H26", "polymarket": "3215007" },
+  "examples": {
+    "kalshi": "KXFEDDECISION-26DEC-H26",
+    "kalshiSeries": "KXFEDDECISION",
+    "kalshiSuffix": "-H26",
+    "kalshiResolveCacheMs": 600000,
+    "polymarket": "3215007"
+  },
   "rpc": {
     "maxAccountsPerCall": 10,
     "maxSupportedTransactionVersion": 1,
@@ -59,7 +65,7 @@
     "priceApi": "https://lite-api.jup.ag/price/v3",
     "underlyingMint": "So11111111111111111111111111111111111111112",
     "underlyingLabel": "SOL",
-    "marketEndIso": "2026-12-05T21:00:00Z",
+    "marketEndIso": "2026-12-20T21:00:00Z",
     "seedLiquidityUsdc": 300,
     "initialPriceBps": 5000,
     "line": 0.6,
