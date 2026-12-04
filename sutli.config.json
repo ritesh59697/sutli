@@ -92,5 +92,27 @@
   "keeper": {
     "pollMs": 15000,
     "ordersFile": "data/orders.json"
+  },
+  "landing": {
+    "_note": "The hero mock replays a trigger on the real demo market and position from /demo. Fallbacks apply only while /demo is unavailable; overshoot is the illustrated move past the line.",
+    "mock": { "fallbackLine": 0.6, "fallbackBid": 0.482, "fallbackMarket": "SOL", "fallbackSide": "long", "fallbackSizeUsd": 1240, "overshoot": 0.043, "frameMs": 1600, "sparkPoints": 24, "sparkWobble": 0.025 },
+    "pollMs": 30000,
+    "builtOn": [
+      { "name": "Solana", "role": "durable nonces", "url": "https://solana.com" },
+      { "name": "Jupiter Perps", "role": "the position it closes", "url": "https://jup.ag/perps" },
+      { "name": "Kalshi", "role": "odds source", "url": "https://kalshi.com" },
+      { "name": "Polymarket", "role": "odds source", "url": "https://polymarket.com" },
+      { "name": "pm-AMM", "role": "onchain odds", "url": "https://www.npmjs.com/package/@pm-amm/sdk" },
+      { "name": "Lighthouse", "role": "position pin", "url": "https://github.com/Jac0xb/lighthouse" }
+    ],
+    "records": [
+      { "what": "pm-AMM demo market, open until Dec 20", "kind": "account", "id": "aNn5LN8ttmxAymucEnAGMDrMDSHxACivXKJ5B25X71C", "cluster": "devnet" },
+      { "what": "Transaction that created the demo market", "kind": "tx", "id": "3n2xvtMNYMitR1TJvxEcL9YvxChGP9JiunBgM8KqRtregx91c8Qa9LHGLh5CjS6feUvY3y16rZtKUPKvANsYt2m1", "cluster": "devnet" },
+      { "what": "Phantom-signed durable nonce transaction, unchanged by the wallet", "kind": "tx", "id": "25rzukqtuuzzhcY7mvPU34PCb9KdPGxroMLqXiMW99Uky9s4WzXJ2SSqtkyRxL3LHYMNiCkcN6WZ4t5cNzmuf4Pr", "cluster": "devnet" }
+    ],
+    "orderSteps": [
+      ["System", "Advance nonce"], ["Compute Budget", "Set compute limit"], ["Compute Budget", "Set priority fee"],
+      ["Memo", "Guard signature"], ["Lighthouse", "Assert position open time"], ["Jupiter Perps", "Close position at market"]
+    ]
   }
 }

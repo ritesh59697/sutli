@@ -6,7 +6,7 @@ import { OrdersPanel } from "./OrdersPanel";
 import { TryIt } from "./TryIt";
 import { Landing } from "./Landing";
 import { ThemeToggle } from "./ThemeToggle";
-import { Code2 } from "lucide-react";
+import { ArrowDown, Code2 } from "lucide-react";
 import { config } from "../../src/core/config";
 
 type Mode = "try" | "arm" | "test";
@@ -15,6 +15,9 @@ const fromHash = (): Mode => {
   const h = location.hash.slice(1) as Mode;
   return MODES.includes(h) ? h : "try";
 };
+
+// Section anchors. None may be named like a mode, because those hashes open the app tabs.
+const NAV: [string, string][] = [["#how", "How it works"], ["#example", "Example"], ["#proof", "Proof"], ["#safety", "Safety"], ["#faq", "FAQ"]];
 
 export function App() {
   const [mode, setModeState] = useState<Mode>(fromHash);
@@ -35,28 +38,36 @@ export function App() {
   return (
     <>
       <a className="skip" href="#app">Skip to the app</a>
-      <div className="shell">
-        <header className="top">
-          <div className="brand">
-            <h1>Sutli<span className="fuse" aria-hidden /></h1>
-            <p>Close your perp when the odds turn.</p>
-          </div>
-          <div className="row" style={{ alignItems: "center" }}>
-            <a className="btn" href={config.repoUrl} target="_blank" rel="noreferrer" ><Code2 size={16} aria-hidden /> Code</a>
+      <header className="nav">
+        <div className="wrap">
+          <a className="logo" href="#top" aria-label="Sutli, back to top"><span className="logo-mark" aria-hidden />Sutli</a>
+          <nav className="nav-links" aria-label="Sections">
+            {NAV.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+          </nav>
+          <div className="nav-right">
+            <a className="btn" href={config.repoUrl} target="_blank" rel="noreferrer" aria-label="Source code on GitHub"><Code2 size={16} aria-hidden /><span className="nav-code-label">GitHub</span></a>
             <ThemeToggle />
-            <button className="btn" onClick={goTry}>Try it</button>
+            <button className="btn ink" onClick={goTry}>Try it <ArrowDown size={14} aria-hidden /></button>
           </div>
-        </header>
-        <main>
-          <Landing onTry={goTry} />
-          <section id="app" ref={appRef} className="app-anchor" aria-label="Sutli app">
-            <div className="top" style={{ borderBottom: 0, paddingBottom: 0, marginTop: "var(--s12)" }}>
-              <div className="tabs" role="group" aria-label="Mode">
-                <button aria-pressed={mode === "try"} onClick={() => setMode("try")}>Try it</button>
-                <button aria-pressed={mode === "arm"} onClick={() => setMode("arm")}>Arm a position</button>
-                <button aria-pressed={mode === "test"} onClick={() => setMode("test")}>Wallet test</button>
+        </div>
+      </header>
+      <main id="top">
+        <Landing onTry={goTry} />
+        <section id="app" ref={appRef} className="app-sec" aria-labelledby="app-h">
+          <div className="wrap">
+            <div className="app-head">
+              <div>
+                <p className="label" style={{ margin: "0 0 var(--s2)" }}>The app</p>
+                <h2 id="app-h" className="h2">{mode === "try" ? "Sandbox, no wallet" : mode === "arm" ? "Arm a position" : "Wallet test"}</h2>
               </div>
-              {mode !== "try" && <WalletMultiButton />}
+              <div className="row" style={{ alignItems: "center" }}>
+                <div className="tabs" role="group" aria-label="Mode">
+                  <button aria-pressed={mode === "try"} onClick={() => setMode("try")}>Try it</button>
+                  <button aria-pressed={mode === "arm"} onClick={() => setMode("arm")}>Arm a position</button>
+                  <button aria-pressed={mode === "test"} onClick={() => setMode("test")}>Wallet test</button>
+                </div>
+                {mode !== "try" && <WalletMultiButton />}
+              </div>
             </div>
             {mode === "try" && <TryIt />}
             {mode === "arm" && (
@@ -66,13 +77,15 @@ export function App() {
               </>
             )}
             {mode === "test" && <WalletTest />}
-          </section>
-        </main>
-        <footer className="foot">
+          </div>
+        </section>
+      </main>
+      <footer className="foot">
+        <div className="wrap">
           <span>Sutli. Built for the Solana Perps and Prediction Markets hackathon. <a href={config.repoUrl} target="_blank" rel="noreferrer">Source on GitHub</a></span>
-          <span className="hint" style={{ margin: 0 }}>Not financial advice. Trading perps can lose you money.</span>
-        </footer>
-      </div>
+          <span>Not financial advice. Trading perps can lose you money.</span>
+        </div>
+      </footer>
     </>
   );
 }
