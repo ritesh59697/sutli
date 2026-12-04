@@ -11,8 +11,14 @@ import { PERPS_PROGRAM_ID, config } from "./config";
 import { buildCloseIx, POSITION_OPEN_TIME_OFFSET, type PositionView } from "./jupiter";
 import { assertI64EqualIx, decodeAssertI64, locateI64 } from "./guard";
 import { computeBudgetIxs, describeComputeBudget } from "./fees";
+import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 
-export async function buildCreateNonceTx(conn: Connection, owner: PublicKey) {
+/**
+ * One-time setup for an order: a fresh nonce account owned by the user.
+ * With receiveMint, it also creates the owner's token account for that mint if missing (idempotent):
+ * Jupiter pays the closed position into it, and the close fails if it does not exist.
+ */
+export async function buildCreateNonceTx(conn: Connection, owner: PublicKey, receiveMint?: PublicKey) {
   const nonce = Keypair.generate();
   const rent = await conn.getMinimumBalanceForRentExemption(NONCE_ACCOUNT_LENGTH);
   const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash();
@@ -20,6 +26,10 @@ export async function buildCreateNonceTx(conn: Connection, owner: PublicKey) {
     SystemProgram.createAccount({ fromPubkey: owner, newAccountPubkey: nonce.publicKey, lamports: rent, space: NONCE_ACCOUNT_LENGTH, programId: SystemProgram.programId }),
     SystemProgram.nonceInitialize({ noncePubkey: nonce.publicKey, authorizedPubkey: owner }),
   );
+  if (receiveMint) {
+    const ata = getAssociatedTokenAddressSync(receiveMint, owner, true);
+    tx.add(createAssociatedTokenAccountIdempotentInstruction(owner, ata, owner, receiveMint));
+  }
   return { tx, nonce, rentLamports: rent };
 }
 

@@ -63,7 +63,9 @@ export function ArmFlow({ onArmed }: { onArmed: () => void }) {
 
   const createNonce = () => run("nonce", async () => {
     if (!publicKey || !signTransaction) throw new Error("Connect a wallet first.");
-    const { tx, nonce: kp } = await buildCreateNonceTx(mainnet, publicKey);
+    if (!picked) throw new Error("Pick a position first.");
+    // Also makes sure the account Jupiter pays the close into exists.
+    const { tx, nonce: kp } = await buildCreateNonceTx(mainnet, publicKey, new PublicKey(picked.collateralMint));
     const sig = await signAndSend(mainnet, tx, signTransaction, [kp]);
     const n = await readNonce(mainnet, kp.publicKey);
     if (!n) throw new Error("Nonce account was not created.");
@@ -95,7 +97,7 @@ export function ArmFlow({ onArmed }: { onArmed: () => void }) {
   });
 
   const steps = [
-    { done: !!nonce || !!armedId, icon: KeyRound, title: "Create a nonce account", sub: "One per order. Rent (~0.0015 SOL) comes back when you close it." },
+    { done: !!nonce || !!armedId, icon: KeyRound, title: "Create a nonce account", sub: "One per order, plus the token account your close pays into if you lack it. Rent comes back when you close them." },
     { done: !!signed, icon: PenLine, title: "Pre-sign the close", sub: "Your wallet signs. Nothing is sent." },
     { done: !!armedId, icon: Send, title: "Hand it to the keeper", sub: "The keeper checks it closes this position, simulates it, and stores the bytes." },
   ];
