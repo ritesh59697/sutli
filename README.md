@@ -20,7 +20,7 @@ Built for the Solana Foundation **Perps and Prediction Markets** hackathon (1 to
 
 Path A sends nothing on mainnet. The dry run leaves out the advance-nonce step because the sample position belongs to someone else, and the page says so.
 
-On path C, Phantom currently shows a red "This dApp could be malicious" screen at the **Pre-sign the close** step. It is a false positive: that step only signs (nothing is broadcast), and the order can only close your own position. Phantom flags it because the transaction uses a durable nonce and a second signer, which its simulator cannot predict. We have filed a review with Phantom (5 Dec). See [what the order can and cannot do](#how-it-works) before you sign.
+On path C, Phantom used to show a red "This dApp could be malicious" screen at the **Pre-sign the close** step. Phantom support reviewed it (5 Dec), found it was a new-domain warning and cleared it. That step only signs (nothing is broadcast), and the order can only close your own position. See [what the order can and cannot do](#how-it-works) before you sign.
 
 ## How it works
 
@@ -96,7 +96,6 @@ Before storing an order the keeper checks: fully signed; exactly the six instruc
 - **No outside users yet.** Arming works on mainnet with a real Jupiter position; the sandbox uses a devnet market and a mainnet simulation.
 - **No open pm-AMM markets on mainnet** at the time of writing (10 exist, all closed), so pm-AMM triggers are demonstrated on devnet. Kalshi and Polymarket triggers work against live markets.
 - **Kalshi and Polymarket odds are read off chain** through their public APIs. The keeper decides when a line is crossed; it still cannot change what the order does.
-- **Phantom flags the pre-sign step.** Its "This dApp could be malicious" warning is a false positive caused by the durable-nonce, two-signer transaction; a review request is filed with Phantom. Signing sends nothing.
 - **One keeper, free hosting.** The hosted keeper runs on a free Render plan with an uptime ping so it does not sleep, and it redeploys only when keeper code changes. Its disk still resets on a restart; the browser that armed an order keeps a copy and hands it back the next time the app is opened. Production would use durable storage and more than one keeper.
 - **Full closes only.** Partial closes, increases and other perp venues are out of scope.
 
