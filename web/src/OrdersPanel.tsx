@@ -5,7 +5,7 @@ import { FlaskConical, Loader2, XCircle } from "lucide-react";
 import { buildDisarmTx, type DecodedIx } from "../../src/core/order";
 import type { Odds } from "../../src/core/odds";
 import type { Trigger } from "../../src/core/trigger";
-import { errMsg, keeper, mainnet, pct, short, signAndSend, txLink } from "./lib";
+import { accountLink, errMsg, keeper, mainnet, pct, short, signAndSend, txLink } from "./lib";
 
 interface OrderRow {
   id: string; position: string; side: string; nonceAccount: string; status: string; trigger: Trigger;
@@ -58,7 +58,7 @@ export function OrdersPanel({ version }: { version: number }) {
                 return (
                   <tr key={o.id}>
                     <td><span className={`tag ${o.status}`}>{o.status}</span></td>
-                    <td><span className={`tag ${o.side}`}>{o.side}</span> <span className="mono">{short(o.position)}</span></td>
+                    <td><span className={`tag ${o.side}`}>{o.side}</span> <a className="mono" href={accountLink(o.position)} target="_blank" rel="noreferrer">{short(o.position)}</a></td>
                     <td>{o.trigger.source.kind} <span className="mono">{o.trigger.source.id}</span><br />
                       <span className="hint">YES {o.trigger.direction === "above" ? "≥" : "≤"} {pct(o.trigger.line)}, hold {o.trigger.holdPolls}</span></td>
                     <td className="mono">{o.lastOdds ? `${pct(o.lastOdds.bid)} / ${pct(o.lastOdds.ask)}` : "—"}<br /><span className="hint">held {o.holdCount}/{o.trigger.holdPolls}</span></td>

@@ -124,7 +124,7 @@ export function ArmFlow({ onArmed }: { onArmed: () => void }) {
                       <td>{mintLabel(p.marketMint)}-PERP</td>
                       <td><span className={`tag ${p.side}`}>{p.side}</span></td>
                       <td className="num">{usd(p.sizeUsd)}</td>
-                      <td className="num">{usd(p.collateralUsd)} {mintLabel(p.collateralMint)}</td>
+                      <td className="num">{usd(p.collateralUsd)} <span style={{ color: "var(--muted)" }}>in {mintLabel(p.collateralMint)}</span></td>
                       <td className="num">{usd(p.entryPrice)}</td>
                     </tr>
                   ))}
