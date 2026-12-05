@@ -3,7 +3,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import { Loader2, Trash2 } from "lucide-react";
 import { buildCloseNonceTx, readNonce } from "../../src/core/order";
-import { forget, readSaved } from "./saved";
+import { forget, readSaved, rememberNonce } from "./saved";
 import { accountLink, errMsg, mainnet, short, signAndSend, txLink } from "./lib";
 
 interface Row { address: string; lamports: number }
@@ -43,8 +43,8 @@ export function NoncesPanel({ orders, onChange }: { orders: { nonceAccount: stri
     setMsg(null); setPaste("");
     readNonce(mainnet, new PublicKey(a)).then(n => {
       if (!n) setMsg({ ok: false, text: "That address is not a nonce account, or it is already closed." });
-      else if (n.authority !== publicKey?.toBase58()) setMsg({ ok: false, text: "This wallet is not that nonce account's authority." });
-      else setExtra(x => (x.includes(a) ? x : [...x, a]));
+      else if (!publicKey || n.authority !== publicKey.toBase58()) setMsg({ ok: false, text: "This wallet is not that nonce account's authority." });
+      else { rememberNonce(publicKey.toBase58(), a); setExtra(x => (x.includes(a) ? x : [...x, a])); }
     }).catch(e => setMsg({ ok: false, text: errMsg(e) }));
   };
 
