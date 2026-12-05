@@ -1,0 +1,49 @@
+{
+  "_comment": "Pitch video (3 min max). 'voice' is narrated by voice.py (engine in voice.json) and burned in as word-timed captions (out/audio/captions.json). Edit, then ./render.sh. Honest by rule: no user claims, odds never said to lead price, the real fill fired on a line already met.",
+  "scenes": [
+    {
+      "id": "title",
+      "voice": "On the tenth of October 2025, nineteen billion dollars of leveraged crypto was force closed in a single day."
+    },
+    {
+      "id": "hero",
+      "voice": "Sutli ties your exit to the event itself. Close your perp when the news turns, not after the price does."
+    },
+    {
+      "id": "mock",
+      "voice": "You pick a prediction market and a line, and sign one close order in advance. When the odds cross your line and hold, Sutli sends exactly that order. Nothing else."
+    },
+    {
+      "id": "example",
+      "voice": "Here is a real example. The Fed meets on the ninth of December. A small hike is priced in. A bigger one is not, and Kalshi has it at just a couple of percent. Say you hold a SOL long. You set the line once: if the odds of a big hike reach twenty percent and hold, close my long."
+    },
+    {
+      "id": "arm",
+      "voice": "In the app, you pick your Jupiter position, set the line, and sign once. Your wallet signs the close, but nothing is sent. The keeper checks it, simulates it on mainnet, and stores the exact bytes."
+    },
+    {
+      "id": "push",
+      "voice": "To show the moment without waiting for the Fed, here is our own prediction market on pm-AMM. A real devnet trade pushes the odds past the line."
+    },
+    {
+      "id": "dryrun",
+      "voice": "Sutli builds the exact close for a real, open Jupiter position and runs it through Solana mainnet. Accepted."
+    },
+    {
+      "id": "fill",
+      "voice": "And this one is real. We armed a small SOL long on mainnet, on a line the odds had already met. The keeper sent the signed order, and Jupiter's own keeper closed the position at its oracle price."
+    },
+    {
+      "id": "safety",
+      "voice": "The keeper can only send your exact order. It can't change it, can't move funds, and can't close a different position, because an on-chain check pins the one you armed. Cancel any time with one signature."
+    },
+    {
+      "id": "solana",
+      "voice": "This only works on Solana. Durable nonces keep a signed order valid for days, Jupiter fills at an oracle price, and pm-AMM puts the odds on chain."
+    },
+    {
+      "id": "end",
+      "voice": "Sutli. Try it without a wallet, at sutli-app dot vercel dot app."
+    }
+  ]
+}
