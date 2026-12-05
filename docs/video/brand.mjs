@@ -1,8 +1,9 @@
 // Writes the site's brand files into web/public from the site itself, so they never drift from it:
-//   favicon.svg            the header logo mark (ink square, accent rule), light and dark from styles.css tokens
+//   favicon.svg            web/src/logo-mark.svg (the header's mark), light and dark from styles.css tokens
 //   apple-touch-icon.png   the same mark, full bleed (iOS rounds the corners)
 //   og.png                 1200x630 share image: the live hero in light mode, nav, buttons and mock hidden
-// Run: node brand.mjs (SITE_URL overrides sutli.config.json's siteUrl, e.g. a local preview).
+// Run: node brand.mjs (SITE_URL overrides sutli.config.json's siteUrl; point it at a local preview
+// when the header itself changed, since og.png is a picture of the site).
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -23,18 +24,13 @@ const light = block(":root {"), dark = block(':root[data-theme="dark"] {');
 const ink = token(light, "text"), accent = token(light, "accent");
 const inkDark = token(dark, "text"), accentDark = token(dark, "accent");
 
-// The header mark is a 22px square, radius 6, with a 2px rule inset 5px at the middle (styles.css .logo-mark).
-const mark = (size, radius) => {
-  const u = size / 22, h = Math.max(2 * u, size / 11);
-  return { r: radius ? 6 * u : 0, x: 5 * u, w: 12 * u, y: size / 2 - h / 2, h };
-};
-const m = mark(32, true);
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<style>.b{fill:${ink}}.a{fill:${accent}}@media (prefers-color-scheme: dark){.b{fill:${inkDark}}.a{fill:${accentDark}}}</style>
-<rect class="b" width="32" height="32" rx="${m.r.toFixed(2)}"/>
-<rect class="a" x="${m.x.toFixed(2)}" y="${m.y.toFixed(2)}" width="${m.w.toFixed(2)}" height="${m.h.toFixed(2)}" rx="${(m.h / 2).toFixed(2)}"/>
-</svg>
-`;
+// The mark is web/src/logo-mark.svg, the same file the header draws. Its parts are classed; colour them
+// here with the light and dark tokens (styles.css gives the header the same rules).
+const svgSrc = readFileSync(new URL("web/src/logo-mark.svg", root), "utf8").trim();
+const ground = token(light, "ground"), groundDark = token(dark, "ground");
+const rules = (i, g, a) => `.m-box{fill:${i}}.m-line{stroke:${g};opacity:.45}.m-curve{stroke:${g}}.m-dot{fill:${a}}`;
+const withStyle = (svg, css) => svg.replace(/(<svg[^>]*>)/, `$1<style>${css}</style>`);
+const favicon = withStyle(svgSrc, `${rules(ink, ground, accent)}@media (prefers-color-scheme: dark){${rules(inkDark, groundDark, accentDark)}}`) + "\n";
 writeFileSync(new URL("favicon.svg", pub), favicon);
 
 const browser = await chromium.launch();
@@ -46,10 +42,10 @@ const shoot = async (w, h, scheme, fn) => {
   return buf;
 };
 
-const T = 180, t = mark(T, false);
+const T = 180; // full bleed: iOS rounds the corners itself
+const touch = withStyle(svgSrc.replace(/rx="[^"]*"/, 'rx="0"'), rules(ink, ground, accent)).replace("<svg ", `<svg width="${T}" height="${T}" `);
 writeFileSync(new URL("apple-touch-icon.png", pub), await shoot(T, T, "light", async (page) => {
-  await page.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${T}">
-    <rect width="${T}" height="${T}" fill="${ink}"/><rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="${t.h / 2}" fill="${accent}"/></svg></body>`);
+  await page.setContent(`<body style="margin:0">${touch}</body>`);
   return page.screenshot();
 }));
 

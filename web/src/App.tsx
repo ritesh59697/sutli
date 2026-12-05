@@ -8,6 +8,7 @@ import { Landing } from "./Landing";
 import { ThemeToggle } from "./ThemeToggle";
 import { ArrowDown, Code2 } from "lucide-react";
 import { config } from "../../src/core/config";
+import logoMark from "./logo-mark.svg?raw"; // odds crossing your line; brand.mjs builds the icons from this file
 
 type Mode = "try" | "arm" | "test";
 const MODES: Mode[] = ["try", "arm", "test"];
@@ -40,7 +41,7 @@ export function App() {
       <a className="skip" href="#app">Skip to the app</a>
       <header className="nav">
         <div className="wrap">
-          <a className="logo" href="#top" aria-label="Sutli, back to top"><span className="logo-mark" aria-hidden />Sutli</a>
+          <a className="logo" href="#top" aria-label="Sutli, back to top"><span className="logo-mark" aria-hidden dangerouslySetInnerHTML={{ __html: logoMark }} />Sutli</a>
           <nav className="nav-links" aria-label="Sections">
             {NAV.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
           </nav>
