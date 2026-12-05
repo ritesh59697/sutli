@@ -86,6 +86,7 @@ Before storing an order the keeper checks: fully signed; exactly the six instruc
 | Close request built for a live mainnet position simulates | `spike/spike.ts` (long and short positions, `err: null`) |
 | Lighthouse pin: same position passes, reopened position fails (error 6001) | `spike/sim-pin.ts`, run against live mainnet positions |
 | Failed durable nonce transaction still consumes the nonce | `spike/nonce-fail.ts` on a local validator |
+| A real position armed on mainnet with Phantom (5 Dec): a $12.62 SOL long on Jupiter Perps, a close pre-signed against a durable nonce, stored by the keeper on a Kalshi trigger, and a mainnet dry run of those exact signed bytes succeeds | Nonce account [`3fCi18k2…95Jxp`](https://solscan.io/account/3fCi18k2gabq9ZPPaywJx68SEpyqSmexyfyUJoy95Jxp), created in [this transaction](https://solscan.io/tx/5uqgKLatBULcmbaWUtgTYNZV8pNoufsgYHeXCwFEdHuYNu4BHDqPxZnMLHPFoD9MV2jZLf3WorYiLskXCpTY72M2); position [`3dfxyGfw…AYkN`](https://solscan.io/account/3dfxyGfwNAoMAxnzZhhBQujRcFfVpsqUgmyz1TtsAYkN); live at [/orders](https://sutli-keeper.onrender.com/orders) |
 | Real mainnet fill by Jupiter's keeper | Pending: one small real round trip before submission |
 
 ## Status and limits
