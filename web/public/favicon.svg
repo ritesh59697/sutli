@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#13100d"/><path d="M6 22c5 0 6-10 11-10s5 6 9 6" fill="none" stroke="#a39789" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="18" r="3.2" fill="#ff7a2f"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<style>.b{fill:#0f1220}.a{fill:#2f4bff}@media (prefers-color-scheme: dark){.b{fill:#eef0f7}.a{fill:#6b80ff}}</style>
+<rect class="b" width="32" height="32" rx="8.73"/>
+<rect class="a" x="7.27" y="14.55" width="17.45" height="2.91" rx="1.45"/>
+</svg>

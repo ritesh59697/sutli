@@ -2,6 +2,11 @@
   "name": "sutli-video",
   "private": true,
   "type": "module",
-  "scripts": { "render": "./render.sh" },
-  "devDependencies": { "playwright": "1.65.2" }
+  "scripts": {
+    "render": "./render.sh",
+    "brand": "node brand.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
 }
