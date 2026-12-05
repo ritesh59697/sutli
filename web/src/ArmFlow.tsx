@@ -7,6 +7,7 @@ import { buildArmTx, buildCreateNonceTx, describeTx, readNonce, toB64, verifySig
 import type { Odds, OddsSource } from "../../src/core/odds";
 import { conditionMet, type Trigger } from "../../src/core/trigger";
 import { config } from "../../src/core/config";
+import { rememberNonce, rememberOrder } from "./saved";
 import { accountLink, detailText, errMsg, keeper, mainnet, mintLabel, pct, short, signAndSend, txLink, usd } from "./lib";
 
 type Busy = null | "positions" | "nonce" | "sign" | "submit" | "odds";
@@ -69,6 +70,7 @@ export function ArmFlow({ onArmed }: { onArmed: () => void }) {
     const sig = await signAndSend(mainnet, tx, signTransaction, [kp]);
     const n = await readNonce(mainnet, kp.publicKey);
     if (!n) throw new Error("Nonce account was not created.");
+    rememberNonce(publicKey.toBase58(), kp.publicKey.toBase58());
     setNonce({ account: kp.publicKey.toBase58(), value: n.value, sig });
     setSigned(null);
   });
@@ -86,11 +88,10 @@ export function ArmFlow({ onArmed }: { onArmed: () => void }) {
   });
 
   const submit = () => run("submit", async () => {
-    if (!signed || !picked || !nonce || !trigger) return;
-    const r = await keeper<{ id: string }>("/orders", {
-      method: "POST",
-      body: JSON.stringify({ txB64: toB64(signed.tx), trigger, position: picked.address, nonceAccount: nonce.account }),
-    });
+    if (!signed || !picked || !nonce || !trigger || !publicKey) return;
+    const order = { txB64: toB64(signed.tx), trigger, position: picked.address, nonceAccount: nonce.account };
+    const r = await keeper<{ id: string }>("/orders", { method: "POST", body: JSON.stringify(order) });
+    rememberOrder(publicKey.toBase58(), order);
     setArmedId(r.id);
     setNonce(null); // one nonce per armed order
     onArmed();

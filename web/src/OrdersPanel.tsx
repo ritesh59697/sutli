@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import { FlaskConical, Loader2, XCircle } from "lucide-react";
 import { buildDisarmTx, type DecodedIx } from "../../src/core/order";
 import type { Odds } from "../../src/core/odds";
 import type { Trigger } from "../../src/core/trigger";
+import { NoncesPanel } from "./NoncesPanel";
+import { forget, readSaved } from "./saved";
 import { accountLink, errMsg, keeper, mainnet, pct, short, signAndSend, txLink } from "./lib";
 
 interface OrderRow {
@@ -20,10 +22,25 @@ export function OrdersPanel({ version }: { version: number }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [sims, setSims] = useState<Record<string, SimResult>>({});
 
+  const [restored, setRestored] = useState(0);
+  const tried = useRef(new Set<string>());
+
   const load = useCallback(async () => {
     if (!publicKey) return setOrders([]);
-    try { setOrders(await keeper<OrderRow[]>(`/orders?owner=${publicKey.toBase58()}`)); setError(null); }
-    catch (e) { setError(`Keeper unreachable: ${errMsg(e)}`); }
+    const owner = publicKey.toBase58();
+    let rows: OrderRow[];
+    try { rows = await keeper<OrderRow[]>(`/orders?owner=${owner}`); setError(null); }
+    catch (e) { return setError(`Keeper unreachable: ${errMsg(e)}`); }
+    // The keeper keeps orders on a disk that a restart wipes. Hand back any order this browser
+    // armed that it no longer has; the keeper re-runs every check, and a used nonce is refused.
+    const missing = readSaved(owner).orders.filter(o => !rows.some(r => r.nonceAccount === o.nonceAccount) && !tried.current.has(o.nonceAccount));
+    for (const o of missing) {
+      tried.current.add(o.nonceAccount);
+      try { await keeper("/orders", { method: "POST", body: JSON.stringify(o) }); setRestored(n => n + 1); }
+      catch (e) { if (/advanced|not found|closed|not owned/.test(errMsg(e))) forget(owner, o.nonceAccount, false); }
+    }
+    if (missing.length) { try { rows = await keeper<OrderRow[]>(`/orders?owner=${owner}`); } catch { /* keep the first list */ } }
+    setOrders(rows);
   }, [publicKey]);
   useEffect(() => { load(); const t = setInterval(load, 10_000); return () => clearInterval(t); }, [load, version]);
 
@@ -48,6 +65,7 @@ export function OrdersPanel({ version }: { version: number }) {
       {!publicKey && <p className="empty">Connect a wallet to see its orders.</p>}
       {publicKey && orders.length === 0 && !error && <p className="empty">Nothing armed yet.</p>}
       {error && <div className="notice bad" role="alert">{error}</div>}
+      {restored > 0 && <div className="notice ok" role="status">The keeper had restarted, so this browser handed back {restored === 1 ? "your armed order" : `${restored} armed orders`}. Every check ran again.</div>}
       {orders.length > 0 && (
         <div className="scroll-x">
           <table>
@@ -86,6 +104,7 @@ export function OrdersPanel({ version }: { version: number }) {
           </table>
         </div>
       )}
+      <NoncesPanel orders={orders} onChange={load} />
     </section>
   );
 }

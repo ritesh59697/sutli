@@ -37,6 +37,7 @@
     "probeUsd": 10
   },
   "explorer": "https://solscan.io",
+  "storage": { "walletKeyPrefix": "sutli.wallet." },
   "repoUrl": "https://github.com/ritesh59697/sutli",
   "proof": { "cacheMs": 20000 },
   "examples": {

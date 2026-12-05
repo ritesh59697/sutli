@@ -33,11 +33,11 @@ export async function buildCreateNonceTx(conn: Connection, owner: PublicKey, rec
   return { tx, nonce, rentLamports: rent };
 }
 
-export async function readNonce(conn: Connection, nonceAccount: PublicKey): Promise<{ value: string; authority: string } | null> {
+export async function readNonce(conn: Connection, nonceAccount: PublicKey): Promise<{ value: string; authority: string; lamports: number } | null> {
   const info = await conn.getAccountInfo(nonceAccount);
-  if (!info || info.data.length !== NONCE_ACCOUNT_LENGTH) return null;
+  if (!info || !info.owner.equals(SystemProgram.programId) || info.data.length !== NONCE_ACCOUNT_LENGTH) return null;
   const n = NonceAccount.fromAccountData(info.data);
-  return { value: n.nonce, authority: n.authorizedPubkey.toBase58() };
+  return { value: n.nonce, authority: n.authorizedPubkey.toBase58(), lamports: info.lamports };
 }
 
 export function buildPinnedTx(owner: PublicKey, nonceAccount: PublicKey, nonceValue: string, body: TransactionInstruction[]) {
@@ -71,6 +71,20 @@ export async function buildDisarmTx(conn: Connection, owner: PublicKey, nonceAcc
   const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash();
   return new Transaction({ feePayer: owner, blockhash, lastValidBlockHeight })
     .add(SystemProgram.nonceAdvance({ noncePubkey: nonceAccount, authorizedPubkey: owner }));
+}
+
+/**
+ * Close a nonce account: withdraw its whole balance (the rent) back to the owner.
+ * The account is deleted, so any order signed against it can never land.
+ */
+export async function buildCloseNonceTx(conn: Connection, owner: PublicKey, nonceAccount: PublicKey) {
+  const n = await readNonce(conn, nonceAccount);
+  if (!n) throw new Error("That address is not a nonce account, or it is already closed.");
+  if (n.authority !== owner.toBase58()) throw new Error("This wallet is not the nonce account's authority.");
+  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash();
+  const tx = new Transaction({ feePayer: owner, blockhash, lastValidBlockHeight })
+    .add(SystemProgram.nonceWithdraw({ noncePubkey: nonceAccount, authorizedPubkey: owner, toPubkey: owner, lamports: n.lamports }));
+  return { tx, lamports: n.lamports };
 }
 
 /** Plain-language list of differences between what we built and what the wallet signed. */

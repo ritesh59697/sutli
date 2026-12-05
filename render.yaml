@@ -8,6 +8,9 @@ services:
     buildCommand: npm ci
     startCommand: npm run keeper
     healthCheckPath: /health
+    # Orders live on the instance's disk, which every deploy wipes; deploy only when keeper code changes.
+    buildFilter:
+      paths: ["keeper/**", "src/**", "package.json", "package-lock.json", "tsconfig.json", "sutli.config.json"]
     envVars:
       - key: NODE_VERSION
         value: "24"
