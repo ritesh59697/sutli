@@ -32,7 +32,7 @@ export async function signAndSend(
   extraSigners: { publicKey: PublicKey; secretKey: Uint8Array }[] = [],
 ) {
   const sentHash = tx.recentBlockhash;
-  const signed = await signTransaction(tx);
+  const signed = await withWalletTimeout(signTransaction(tx));
   if (signed.recentBlockhash !== sentHash)
     throw new Error(`The wallet replaced the blockhash (sent ${sentHash?.slice(0, 8)}…, got back ${signed.recentBlockhash?.slice(0, 8)}…). Check the wallet is on the same network as this page.`);
   if (extraSigners.length) signed.partialSign(...extraSigners);
@@ -41,6 +41,15 @@ export async function signAndSend(
   const sig = await conn.sendRawTransaction(signed.serialize(), { skipPreflight: true, maxRetries: 5 });
   await waitForSignature(conn, sig);
   return sig;
+}
+
+/** A wallet popup that is closed or lost can leave its promise pending forever; stop waiting and say so. */
+export function withWalletTimeout<T>(p: Promise<T>, ms = config.rpc.walletTimeoutMs): Promise<T> {
+  let t: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    t = setTimeout(() => reject(new Error(`Your wallet did not answer within ${Math.round(ms / 1000)}s. Nothing was sent. Close any open wallet popups and click again.`)), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(t));
 }
 
 /** Poll over HTTP instead of a websocket subscription: free RPCs cap open connections. */

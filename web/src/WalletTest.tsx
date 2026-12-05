@@ -8,7 +8,7 @@ import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana
 import { CheckCircle2, Circle, KeyRound, Loader2, PenLine, Send } from "lucide-react";
 import { buildCreateNonceTx, buildPinnedTx, diffTx, guardMemo, readNonce, verifySigned } from "../../src/core/order";
 import { config } from "../../src/core/config";
-import { accountLink, devnet, errMsg, short, signAndSend, txLink, waitForSignature } from "./lib";
+import { accountLink, devnet, errMsg, short, signAndSend, txLink, waitForSignature, withWalletTimeout } from "./lib";
 
 export function WalletTest() {
   const { publicKey, signTransaction, wallet } = useWallet();
@@ -63,7 +63,7 @@ export function WalletTest() {
     const tx = buildPinnedTx(publicKey, new PublicKey(nonce.account), nonce.value, body);
     if (guard) tx.partialSign(guard); // signs the final message first, so the wallet cannot change it
     const expected = Transaction.populate(tx.compileMessage());
-    const out = await signTransaction(tx);
+    const out = await withWalletTimeout(signTransaction(tx));
     const v = verifySigned(expected, out);
     const name = wallet?.adapter.name ?? "Wallet";
     setVerdict(v.ok

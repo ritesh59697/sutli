@@ -52,6 +52,7 @@
     "maxSupportedTransactionVersion": 1,
     "confirmPollMs": 2000,
     "confirmTimeoutMs": 90000,
+    "walletTimeoutMs": 120000,
     "proxyMaxBodyBytes": 65536,
     "proxyMethods": [
       "getAccountInfo", "getMultipleAccounts", "getLatestBlockhash", "getMinimumBalanceForRentExemption",

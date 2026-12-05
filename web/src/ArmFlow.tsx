@@ -8,7 +8,7 @@ import type { Odds, OddsSource } from "../../src/core/odds";
 import { conditionMet, type Trigger } from "../../src/core/trigger";
 import { config } from "../../src/core/config";
 import { rememberNonce, rememberOrder } from "./saved";
-import { accountLink, detailText, errMsg, keeper, mainnet, mintLabel, pct, short, signAndSend, txLink, usd } from "./lib";
+import { accountLink, detailText, errMsg, keeper, mainnet, mintLabel, pct, short, signAndSend, txLink, usd, withWalletTimeout } from "./lib";
 
 type Busy = null | "positions" | "nonce" | "sign" | "submit" | "odds";
 
@@ -81,7 +81,7 @@ export function ArmFlow({ onArmed }: { onArmed: () => void }) {
     if (!fresh || fresh.value !== nonce.value) throw new Error("This nonce was already used. Create a new one.");
     const tx = await buildArmTx(mainnet, picked, new PublicKey(nonce.account), nonce.value);
     const expected = Transaction.populate(tx.compileMessage());
-    const out = await signTransaction(tx); // sign only: nothing is broadcast here
+    const out = await withWalletTimeout(signTransaction(tx)); // sign only: nothing is broadcast here
     const v = verifySigned(expected, out);
     if (!v.ok) throw new Error(v.reason);
     setSigned({ tx: out, decoded: describeTx(out) });
