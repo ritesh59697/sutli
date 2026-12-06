@@ -1,0 +1,44 @@
+{
+  "_comment": "Pitch with the founder's recorded voice (takes/pitch.m4a, read from pitch-script.md). 'part' is the script section each scene voices; ids pick record.mjs actions. Render with ./render-pitch.sh. 'drop' lists sentences cut from a scene's voice (the hook already says them).",
+  "scenes": [
+    {
+      "id": "title",
+      "part": 1
+    },
+    {
+      "id": "who",
+      "part": 2,
+      "drop": [
+        "Stop losses and liquidations act on price, which means they act after the move."
+      ]
+    },
+    {
+      "id": "what",
+      "part": 3
+    },
+    {
+      "id": "example",
+      "part": 4
+    },
+    {
+      "id": "arm",
+      "part": 5
+    },
+    {
+      "id": "fill",
+      "part": 6
+    },
+    {
+      "id": "safety",
+      "part": 7
+    },
+    {
+      "id": "solana",
+      "part": 8
+    },
+    {
+      "id": "end",
+      "part": 9
+    }
+  ]
+}

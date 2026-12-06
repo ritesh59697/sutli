@@ -8,9 +8,15 @@ import { join } from "node:path";
 const env = (k) => { if (!process.env[k]) throw new Error(`Set ${k} (render.sh does this)`); return process.env[k]; };
 const SITE = env("SITE_URL"), TX = env("EXPLORER_TX"), REPO = env("REPO_URL"), OUT = env("OUT_DIR");
 const W = Number(env("VIEW_W")), H = Number(env("VIEW_H")), LEAD = Number(env("LEAD_MS")), TAIL = Number(env("TAIL_MS"));
-const { scenes } = JSON.parse(readFileSync(new URL("./scenes.json", import.meta.url), "utf8"));
+const { scenes } = JSON.parse(readFileSync(new URL(`./${process.env.SCENES || "scenes.json"}`, import.meta.url), "utf8")); // SCENES: another script, e.g. the recorded-voice pitch
 const durations = JSON.parse(readFileSync(join(OUT, "audio", "durations.json"), "utf8"));
-const captions = JSON.parse(readFileSync(join(OUT, "audio", "captions.json"), "utf8")); // word-timed phrases from voice.py
+const captions = JSON.parse(readFileSync(join(OUT, "audio", "captions.json"), "utf8"));
+// Seconds into a scene's voice at which a caption phrase starts (so a cut lands on the words).
+const phraseAt = (id, phrase) => {
+  const c = (captions[id] ?? []).find((x) => x.text.startsWith(phrase));
+  if (!c) throw new Error(`scene ${id}: no caption starts with "${phrase}"`);
+  return c.start;
+};
 const filledPng = readFileSync(new URL("./assets/filled-row.png", import.meta.url)).toString("base64");
 
 const browser = await chromium.launch();
@@ -28,7 +34,8 @@ async function resetSandbox(label) {
   console.log(`sandbox ${label}:`, await p.locator("#app .tag").first().innerText());
   await c.close();
 }
-await resetSandbox("before");
+const usesSandbox = scenes.some((s) => ["push", "dryrun"].includes(s.id)); // the devnet sandbox is only touched when shown
+if (usesSandbox) await resetSandbox("before");
 const vidDir = join(OUT, "raw");
 rmSync(vidDir, { recursive: true, force: true });
 mkdirSync(vidDir, { recursive: true });
@@ -113,41 +120,6 @@ const scrollToEl = async (loc, offset = 90, ms) => {
   const top = await loc.evaluate((el) => el.getBoundingClientRect().top + scrollY);
   await scrollToY(top - offset, ms);
 };
-// Captions follow the narration: each phrase shows from its first word to the next phrase. A loop
-// (not awaited by the scenes) keeps the overlay on the phrase due now, and puts it back after a navigation.
-const cues = []; // absolute ms since t0: { at, until, text }
-let capStop = false;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const dueText = () => {
-  const t = now();
-  const c = cues.findLast((c) => c.at <= t);
-  return c && t < c.until ? c.text : "";
-};
-const capLoop = (async () => {
-  let shown = null, pushed = 0;
-  while (!capStop) {
-    const text = dueText();
-    if (text !== shown || Date.now() - pushed > 250) {
-      const ok = await page.evaluate((t) => {
-        const c = document.getElementById("__cap"); if (!c) return false;
-        if (c.textContent !== t) c.textContent = t;
-        c.classList.toggle("on", !!t);
-        return true;
-      }, text).catch(() => false);
-      if (ok) shown = text;
-      pushed = Date.now();
-    }
-    await sleep(25);
-  }
-})();
-const queueCaptions = (id, startMs) => {
-  const list = captions[id] || [];
-  list.forEach((c, i) => {
-    const at = startMs + LEAD + c.start * 1000;
-    const until = i + 1 < list.length ? startMs + LEAD + list[i + 1].start * 1000 : startMs + LEAD + c.end * 1000 + TAIL / 2;
-    cues.push({ at, until, text: c.text });
-  });
-};
 const ring = async (loc, pad = 8) => {
   if (!loc) return page.evaluate(() => document.getElementById("__ring")?.classList.remove("on"));
   const b = await loc.boundingBox();
@@ -168,18 +140,24 @@ const backToSite = async () => {
 };
 
 const actions = {
-  async title() {},
+  async title() { // the stat card while the number is said, then the product itself
+    await wait(LEAD + phraseAt("title", "was force-closed") * 1000);
+    await card("");
+    await hover(page.locator("#hero-h"), 1400);
+  },
+  async who() {}, // the hero stays on screen during the introduction
+  async what() { await actions.mock(durations.what); }, // the replayed trigger: odds crossing the line
   async hero() {
     await card("");
     await hover(page.locator("#hero-h"), 1400);
     await wait(1500);
   },
-  async mock() {
+  async mock(holdS = durations.mock) {
     const mock = page.locator(".mock").first();
     await scrollToEl(mock, 110, 1400);
     await ring(mock, 6);
     await hover(mock.locator(".big").first(), 1200);
-    await wait(Math.max(2000, durations.mock * 1000 - 2600));
+    await wait(Math.max(2000, holdS * 1000 - 2600));
     await ring(null);
   },
   async example() {
@@ -270,6 +248,12 @@ const actions = {
   },
 };
 
+// Sync flash: black, then white at a known time; merge.mjs lines the recording up with this clock.
+await page.setContent(`<body style="margin:0;background:#000"></body>`);
+await wait(800);
+await page.evaluate(() => { document.body.style.background = "#fff"; });
+const flashAt = now() / 1000;
+await wait(400);
 await page.goto(`${SITE}/`, { waitUntil: "networkidle" });
 await page.evaluate(() => document.fonts.ready);
 await card(`<span class="k">10 October 2025</span><h1>$19 billion liquidated in 24 hours.</h1>
@@ -281,7 +265,6 @@ const timeline = [];
 for (const s of scenes) {
   if (!actions[s.id]) throw new Error(`No action for scene ${s.id}`);
   const start = now();
-  queueCaptions(s.id, start);
   await actions[s.id]();
   const left = start + LEAD + durations[s.id] * 1000 + TAIL - now();
   if (left > 0) await wait(left);
@@ -289,12 +272,11 @@ for (const s of scenes) {
   console.log(`${s.id}: ${(start / 1000).toFixed(1)}s → ${(now() / 1000).toFixed(1)}s (voice ${durations[s.id].toFixed(1)}s)`);
 }
 await wait(300);
-capStop = true;
-await capLoop;
 await ctx.close();
 
-await resetSandbox("after");
+if (usesSandbox) await resetSandbox("after");
 await browser.close();
 const [file] = readdirSync(vidDir).filter((f) => f.endsWith(".webm"));
 renameSync(join(vidDir, file), join(OUT, "screen.webm"));
 writeFileSync(join(OUT, "timeline.json"), JSON.stringify(timeline, null, 2));
+writeFileSync(join(OUT, "sync.json"), JSON.stringify({ flashAt }, null, 2));

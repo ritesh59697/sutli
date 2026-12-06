@@ -10,12 +10,12 @@
     "speed": 1.0,
     "nativeRate": 24000,
     "pronunciations": {
-      "Sutli": "sˈʊtli",
-      "Kalshi": "kˈɑlʃi",
-      "pm-AMM": "pˌiˌɛm ˌeɪˌɛmˈɛm",
-      "sutli-app": "sˈʊtli ˈæp",
-      "vercel": "vˈɜɹsəl",
-      "devnet": "dˈɛvnɛt"
+      "Sutli": "s\u02c8\u028atli",
+      "Kalshi": "k\u02c8\u0251l\u0283i",
+      "pm-AMM": "p\u02cci\u02cc\u025bm \u02cce\u026a\u02cc\u025bm\u02c8\u025bm",
+      "sutli-app": "s\u02c8\u028atli \u02c8\u00e6p",
+      "vercel": "v\u02c8\u025c\u0279s\u0259l",
+      "devnet": "d\u02c8\u025bvn\u025bt"
     }
   },
   "elevenlabs": {
@@ -29,5 +29,75 @@
   "captions": {
     "minWords": 4,
     "maxWords": 8
+  },
+  "take": {
+    "_comment": "Cleanup for a recorded take (voice-take.mjs).",
+    "highpassHz": 80,
+    "noiseFloorDb": -50,
+    "compThresholdDb": -22,
+    "compRatio": 3,
+    "lufs": -16,
+    "silenceDb": -50,
+    "maxPauseS": 0.45,
+    "keepPauseS": 0.3,
+    "padBeforeS": 0.12,
+    "padAfterS": 0.25,
+    "onsetDb": -38,
+    "onsetGapS": 0.25,
+    "snapWithinS": 0.45,
+    "cutSearchS": 0.6,
+    "cutAfterS": 0.1,
+    "joinFadeS": 0.02
+  },
+  "music": {
+    "_comment": "Original music bed (music.py) under the recorded pitch, ducked under the voice (mix-music.mjs). Chords are MIDI notes, lowest = root.",
+    "sampleRate": 48000,
+    "bpm": 92,
+    "beatsPerChord": 8,
+    "chords": [
+      [
+        45,
+        57,
+        60,
+        64,
+        67
+      ],
+      [
+        41,
+        53,
+        57,
+        60,
+        64
+      ],
+      [
+        48,
+        55,
+        59,
+        60,
+        64
+      ],
+      [
+        43,
+        55,
+        59,
+        62,
+        64
+      ]
+    ],
+    "padAttack": 1.2,
+    "padRelease": 1.5,
+    "padGain": 0.55,
+    "bassGain": 0.28,
+    "pluckGain": 0.16,
+    "pluckDecay": 0.32,
+    "reverbSeconds": 1.6,
+    "reverbMix": 0.35,
+    "fadeIn": 2.5,
+    "fadeOut": 3.5,
+    "bedLufs": -27,
+    "duckThreshold": 0.03,
+    "duckRatio": 4,
+    "duckAttackMs": 40,
+    "duckReleaseMs": 450
   }
 }

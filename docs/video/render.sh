@@ -22,4 +22,5 @@ echo "Recording $SITE_URL"
 node record.mjs
 echo "Merging"
 node merge.mjs
+node captions.mjs
 ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT_FILE" | xargs printf "Wrote $OUT_FILE (%.1fs)\n"
