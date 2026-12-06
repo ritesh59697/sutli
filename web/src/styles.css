@@ -394,3 +394,12 @@ details > summary { cursor: pointer; }
   .meter-fill, .toast, .faq summary::after { transition: none; }
   .skel, .spin, [class*="lucide-loader"] { animation: none; }
 }
+
+/* Phones: a way into a wallet's own browser, and touch-sized controls. */
+.open-in-wallet { border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--panel); padding: var(--s4); margin-bottom: var(--s6); }
+.open-in-wallet p { margin: 0 0 var(--s3); color: var(--muted); font-size: var(--text-sm); }
+@media (pointer: coarse) {
+  .tabs button, .seg button { min-height: 40px; }
+  .btn { min-height: 44px; }
+  .wallet-adapter-button { height: 44px !important; }
+}

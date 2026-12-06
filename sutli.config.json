@@ -37,6 +37,10 @@
     "probeUsd": 10
   },
   "explorer": "https://solscan.io",
+  "mobileWallets": [
+    { "name": "Phantom", "browseUrl": "https://phantom.app/ul/browse/{url}?ref={ref}" },
+    { "name": "Solflare", "browseUrl": "https://solflare.com/ul/v1/browse/{url}?ref={ref}" }
+  ],
   "storage": { "walletKeyPrefix": "sutli.wallet." },
   "repoUrl": "https://github.com/ritesh59697/sutli",
   "siteUrl": "https://sutli-app.vercel.app",

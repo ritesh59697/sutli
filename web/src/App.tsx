@@ -6,6 +6,7 @@ import { OrdersPanel } from "./OrdersPanel";
 import { TryIt } from "./TryIt";
 import { Landing } from "./Landing";
 import { ThemeToggle } from "./ThemeToggle";
+import { OpenInWallet } from "./OpenInWallet";
 import { ArrowDown, Code2 } from "lucide-react";
 import { config } from "../../src/core/config";
 import logoMark from "./logo-mark.svg?raw"; // odds crossing your line; brand.mjs builds the icons from this file
@@ -70,6 +71,7 @@ export function App() {
                 {mode !== "try" && <WalletMultiButton />}
               </div>
             </div>
+            {mode !== "try" && <OpenInWallet />}
             {mode === "try" && <TryIt />}
             {mode === "arm" && (
               <>
