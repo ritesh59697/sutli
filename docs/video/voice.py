@@ -1,4 +1,4 @@
-"""Narrate each scene in scenes.json and write <OUT_DIR>/audio/<scene>.wav plus durations.json,
+"""Narrate each scene in scenes.json (or the file named by SCENES) and write <OUT_DIR>/audio/<scene>.wav plus durations.json,
 which record.mjs uses to hold each scene for its narration, and captions.json: each scene's narration
 split into short phrases timed to the words (seconds from the start of the trimmed clip), which
 record.mjs burns in. Phrase length: voice.json "captions".
@@ -15,7 +15,7 @@ import hashlib, json, os, re, subprocess, sys, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get("OUT_DIR") or sys.exit("Set OUT_DIR (render.sh does this)")
-scenes = json.load(open(os.path.join(HERE, "scenes.json")))["scenes"]
+scenes = json.load(open(os.path.join(HERE, os.environ.get("SCENES", "scenes.json"))))["scenes"]  # SCENES picks another video's script
 cfg = json.load(open(os.path.join(HERE, "voice.json")))
 ENGINE = cfg["engine"]
 AUDIO = os.path.join(OUT, "audio")
@@ -113,7 +113,8 @@ def cues(words, lead, c):
         if ((len(cur) >= c["maxWords"] and not short_tail) or i == len(merged) - 1 or re.search(r"[.!?;:]$", t)
                 or (re.search(r",$", t) and len(cur) >= c["minWords"])):
             out.append({"text": "".join(x[0] for x in cur).strip(),
-                        "start": round(max(0.0, cur[0][2] - lead), 3), "end": round(max(0.0, cur[-1][3] - lead), 3)})
+                        "start": round(max(0.0, cur[0][2] - lead), 3), "end": round(max(0.0, cur[-1][3] - lead), 3),
+                        "words": [[x[0].strip(), round(max(0.0, x[2] - lead), 3), round(max(0.0, x[3] - lead), 3)] for x in cur]})
             cur = []
     return out
 

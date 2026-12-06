@@ -1,0 +1,645 @@
+{
+  "_comment": "Technical walkthrough (5 min max). Narrated by voice.py (SCENES=tech.json), recorded by tech.mjs, run with ./render-tech.sh. Code scenes show real excerpts: 'parts' are [from, to] anchors (text found in the file; the first line containing each), 'steps' highlight the lines containing each anchor when the narration reaches 'say'. 'show'/'on' steps reveal and accent card receipts or diagram nodes and edges by data-id. 'term' shows a proof output file from proofs.sh at 'say'. Every claim matches the code or the README proof table.",
+  "scenes": [
+    {
+      "id": "hook",
+      "view": "card",
+      "kicker": "Sutli · technical walkthrough",
+      "title": "The keeper can only send the order you signed.",
+      "receipts": [
+        {
+          "id": "r1",
+          "label": "Sutli's fire transaction · mainnet",
+          "url": "https://explorer.solana.com/tx/57o7EQrhEDgvmHxyadSjguMQV1d4hEeCgyUUP2qwCxiFh9qocRJWTwnDnre5c6RjR6PrydCqiGUVoPzik4x1gaay",
+          "result": "Finalized · signed in advance"
+        },
+        {
+          "id": "r2",
+          "label": "Jupiter's fill · mainnet",
+          "url": "https://explorer.solana.com/tx/4aAZvhznpt1fugVz1QJQM3sEeEj59WWZvcp7rfKoFasGj7g6mZtG5pdxDwXHDW2fPWf9dJW7tzAqaVh9pfFARSLc",
+          "result": "Finalized · DecreasePosition4"
+        }
+      ],
+      "steps": [
+        {
+          "say": "Sutli's keeper closed",
+          "show": [
+            "r1"
+          ],
+          "on": [
+            "r1"
+          ]
+        },
+        {
+          "say": "Jupiter's own keeper",
+          "show": [
+            "r2"
+          ],
+          "on": [
+            "r2"
+          ]
+        },
+        {
+          "say": "Here is how",
+          "on": []
+        }
+      ],
+      "voice": "On Solana mainnet, Sutli's keeper closed a real Jupiter position, by sending an order the trader had signed in advance. Then Jupiter's own keeper filled it. The keeper could not change that order, move funds, or close anything else. Here is how that works, and the six problems we solved to get there."
+    },
+    {
+      "id": "arch",
+      "view": "diagram",
+      "kicker": "How it works",
+      "title": "Sign once. The keeper waits for the odds.",
+      "nodes": [
+        {
+          "id": "trader",
+          "label": "Trader's wallet",
+          "sub": "signs once",
+          "x": 11,
+          "y": 30
+        },
+        {
+          "id": "order",
+          "label": "Close order",
+          "sub": "6 instructions · durable nonce",
+          "x": 36,
+          "y": 30
+        },
+        {
+          "id": "keeper",
+          "label": "Sutli keeper",
+          "sub": "stores the exact bytes",
+          "x": 62,
+          "y": 30
+        },
+        {
+          "id": "odds",
+          "label": "Odds",
+          "sub": "Kalshi · Polymarket · pm-AMM",
+          "x": 62,
+          "y": 70
+        },
+        {
+          "id": "solana",
+          "label": "Solana mainnet",
+          "sub": "simulate, then send",
+          "x": 88,
+          "y": 30
+        },
+        {
+          "id": "jupiter",
+          "label": "Jupiter Perps",
+          "sub": "fills at the oracle price",
+          "x": 88,
+          "y": 70
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "trader",
+          "to": "order",
+          "label": "sign"
+        },
+        {
+          "id": "e2",
+          "from": "order",
+          "to": "keeper",
+          "label": "store"
+        },
+        {
+          "id": "e3",
+          "from": "odds",
+          "to": "keeper",
+          "label": "poll"
+        },
+        {
+          "id": "e4",
+          "from": "keeper",
+          "to": "solana",
+          "label": "send"
+        },
+        {
+          "id": "e5",
+          "from": "solana",
+          "to": "jupiter",
+          "label": "fill"
+        }
+      ],
+      "steps": [
+        {
+          "say": "The trader picks",
+          "show": [
+            "trader"
+          ],
+          "on": [
+            "trader"
+          ]
+        },
+        {
+          "say": "signs one close order",
+          "show": [
+            "e1",
+            "order"
+          ],
+          "on": [
+            "order",
+            "e1"
+          ]
+        },
+        {
+          "say": "The keeper checks",
+          "show": [
+            "e2",
+            "keeper"
+          ],
+          "on": [
+            "keeper",
+            "e2"
+          ]
+        },
+        {
+          "say": "polls the odds",
+          "show": [
+            "odds",
+            "e3"
+          ],
+          "on": [
+            "odds",
+            "e3"
+          ]
+        },
+        {
+          "say": "When the line holds",
+          "on": [
+            "keeper"
+          ]
+        },
+        {
+          "say": "sends those bytes",
+          "show": [
+            "solana",
+            "e4"
+          ],
+          "on": [
+            "solana",
+            "e4"
+          ]
+        },
+        {
+          "say": "Jupiter's keeper fills",
+          "show": [
+            "jupiter",
+            "e5"
+          ],
+          "on": [
+            "jupiter",
+            "e5"
+          ]
+        },
+        {
+          "say": "Now, the six problems",
+          "on": []
+        }
+      ],
+      "voice": "Here is the whole system. The trader picks a Jupiter position, a prediction market and a line, and their wallet signs one close order. Nothing is sent. The keeper checks that order, simulates it on mainnet, and stores the exact bytes. Then it polls the odds, from Kalshi, Polymarket or pm-AMM. When the line holds, it simulates again and sends those bytes, and Jupiter's keeper fills the close at its oracle price. Now, the six problems."
+    },
+    {
+      "id": "order",
+      "view": "code",
+      "kicker": "The order",
+      "title": "One transaction, six instructions",
+      "file": "src/core/order.ts",
+      "parts": [
+        [
+          "export async function buildArmTx",
+          "return tx;"
+        ]
+      ],
+      "steps": [
+        {
+          "say": "advance a nonce",
+          "lines": [
+            "buildPinnedTx(new PublicKey"
+          ]
+        },
+        {
+          "say": "compute limit",
+          "lines": [
+            "computeBudgetIxs(conn"
+          ]
+        },
+        {
+          "say": "a guard memo",
+          "lines": [
+            "guardMemo(new PublicKey"
+          ]
+        },
+        {
+          "say": "a Lighthouse assertion",
+          "lines": [
+            "assertI64EqualIx(position"
+          ]
+        },
+        {
+          "say": "close of the entire position",
+          "lines": [
+            "    close,"
+          ]
+        },
+        {
+          "say": "signs it once",
+          "lines": [
+            "tx.partialSign(guard)"
+          ]
+        }
+      ],
+      "voice": "Here is the order. It is one transaction with six instructions: advance a nonce, set the compute limit and the priority fee, a guard memo, a Lighthouse assertion, and Jupiter's close of the entire position. The wallet signs it once, and nothing is sent."
+    },
+    {
+      "id": "nonce",
+      "view": "code",
+      "kicker": "Problem 1 of 6",
+      "title": "A signed transaction expires in about a minute",
+      "file": "src/core/order.ts",
+      "parts": [
+        [
+          "export function buildPinnedTx",
+          "^}"
+        ],
+        [
+          "/** Disarm = advance the nonce",
+          "^}"
+        ]
+      ],
+      "steps": [
+        {
+          "say": "durable nonce instead",
+          "lines": [
+            "nonceInfo: {"
+          ]
+        },
+        {
+          "say": "replaces the blockhash",
+          "lines": [
+            "nonce: nonceValue,"
+          ]
+        },
+        {
+          "say": "the first instruction advances it",
+          "lines": [
+            "nonceInstruction: SystemProgram.nonceAdvance"
+          ]
+        },
+        {
+          "say": "To cancel",
+          "lines": [
+            "/** Disarm",
+            ".add(SystemProgram.nonceAdvance"
+          ]
+        }
+      ],
+      "voice": "Problem one. A normal transaction expires in about a minute, once its blockhash is old. So the order uses a durable nonce instead. The value stored in the nonce account replaces the blockhash, and the first instruction advances it. The order stays valid until it is used. To cancel, the trader simply advances the nonce."
+    },
+    {
+      "id": "phantom",
+      "view": "code",
+      "kicker": "Problem 2 of 6",
+      "title": "Phantom broke the nonce",
+      "file": "src/core/fees.ts",
+      "parts": [
+        [
+          "// Priority fee chosen",
+          "// AHEAD of"
+        ],
+        [
+          "/** Both compute-budget instructions",
+          "^}"
+        ]
+      ],
+      "steps": [
+        {
+          "say": "adds its own compute budget",
+          "lines": [
+            "// nonce transactions: wallets",
+            "// AHEAD of"
+          ]
+        },
+        {
+          "say": "set both compute budget instructions ourselves",
+          "lines": [
+            "setComputeUnitLimit",
+            "setComputeUnitPrice"
+          ]
+        }
+      ],
+      "proof": "Phantom-signed nonce transaction, unchanged by the wallet: devnet 25rzukqt…uf4Pr",
+      "voice": "Problem two came from Phantom. When a transaction sets no priority fee, Phantom adds its own compute budget instructions, ahead of the advance nonce step. A durable nonce transaction needs that step first, so the order silently broke. The fix: we set both compute budget instructions ourselves, priced from recent fees and capped, so the wallet has nothing to add."
+    },
+    {
+      "id": "guard",
+      "view": "code",
+      "kicker": "Problem 3 of 6",
+      "title": "Nobody may edit the order",
+      "file": "src/core/order.ts",
+      "parts": [
+        [
+          "/** A throwaway key that signs first",
+          "^}"
+        ],
+        [
+          "/** The wallet must hand back exactly",
+          "^}"
+        ]
+      ],
+      "steps": [
+        {
+          "say": "A throwaway guard key",
+          "lines": [
+            "export function guardMemo",
+            "isSigner: true"
+          ]
+        },
+        {
+          "say": "byte for byte",
+          "lines": [
+            "const a = expected.serializeMessage()",
+            "if (!a.equals(b))"
+          ]
+        },
+        {
+          "say": "signature checks",
+          "lines": [
+            "verifySignatures(true)"
+          ]
+        }
+      ],
+      "voice": "Problem three. Nobody, not the wallet and not the keeper, may change the order. A throwaway guard key signs first, in a memo instruction, so any edit breaks that signature. And when the wallet hands the order back, we compare the message byte for byte with what we built, and run the signature checks."
+    },
+    {
+      "id": "pin",
+      "view": "code",
+      "kicker": "Problem 4 of 6",
+      "title": "A stale order could close a new position",
+      "file": "src/core/guard.ts",
+      "parts": [
+        [
+          "// On-chain pin",
+          "// so a stale order"
+        ],
+        [
+          "export function assertI64EqualIx",
+          "^}"
+        ],
+        [
+          "/** Offset of `value` as an i64",
+          "^}"
+        ]
+      ],
+      "steps": [
+        {
+          "say": "same address",
+          "lines": [
+            "// exact openTime",
+            "// so a stale order"
+          ]
+        },
+        {
+          "say": "Lighthouse assertion",
+          "lines": [
+            "export function assertI64EqualIx",
+            "OP_EQUAL]"
+          ]
+        },
+        {
+          "say": "checked against the live bytes",
+          "lines": [
+            "readBigInt64LE(layoutOffset) !== value",
+            "refusing to pin"
+          ]
+        }
+      ],
+      "term": {
+        "say": "simulated on mainnet",
+        "file": "simpin.txt",
+        "cmd": "npx tsx spike/sim-pin.ts <live position>"
+      },
+      "voice": "Problem four, a stale order. Jupiter keeps a position at an address made from the owner, the market and the side. Close it, open a new one, and it lands at the same address. So the order carries a Lighthouse assertion: the position's opening time must still match the moment it was armed. The offset comes from Jupiter's IDL and is checked against the live bytes. Here it is, simulated on mainnet. The same position passes. A reopened one fails, with Lighthouse error 6001."
+    },
+    {
+      "id": "burn",
+      "view": "code",
+      "kicker": "Problem 5 of 6",
+      "title": "A failed send burns the nonce",
+      "file": "keeper/server.ts",
+      "parts": [
+        [
+          "/** Simulate the exact signed bytes",
+          "replaceRecentBlockhash: false"
+        ],
+        [
+          "async function preflight",
+          "^}"
+        ],
+        [
+          "async function fire",
+          "^}"
+        ]
+      ],
+      "term": {
+        "say": "a local validator",
+        "hide": "never sends blind",
+        "file": "noncefail.txt",
+        "cmd": "npx tsx spike/nonce-fail.ts  (local validator)"
+      },
+      "steps": [
+        {
+          "say": "nonce is unchanged",
+          "lines": [
+            "nonce.value !== o.nonceValue"
+          ]
+        },
+        {
+          "say": "same opening time",
+          "lines": [
+            "pos.openTime !== o.positionOpenTime"
+          ]
+        },
+        {
+          "say": "simulates the exact signed bytes",
+          "lines": [
+            "const sim = await simulateSigned",
+            "sigVerify: true"
+          ]
+        },
+        {
+          "say": "Only then",
+          "lines": [
+            "sendRawTransaction"
+          ]
+        }
+      ],
+      "voice": "Problem five surprised us. A durable nonce transaction that lands and fails still uses up its nonce, so one bad send would destroy the trader's order. We proved it on a local validator. So the keeper never sends blind. It checks the nonce is unchanged and the position is still open with the same opening time, then simulates the exact signed bytes, with signature checks on and the nonce left alone. Only then does it send."
+    },
+    {
+      "id": "trigger",
+      "view": "code",
+      "kicker": "Problem 6 of 6",
+      "title": "A thin market must not fire an exit",
+      "file": "src/core/trigger.ts",
+      "parts": [
+        [
+          "/** Uses the executable side",
+          "^}"
+        ]
+      ],
+      "steps": [
+        {
+          "say": "minimum depth",
+          "lines": [
+            "o.liquidityUsd < t.minLiquidityUsd"
+          ]
+        },
+        {
+          "say": "the YES bid",
+          "lines": [
+            "o.bid >= t.line"
+          ]
+        },
+        {
+          "say": "the YES ask",
+          "lines": [
+            "o.ask <= t.line"
+          ]
+        }
+      ],
+      "extra": {
+        "file": "keeper/server.ts",
+        "parts": [
+          [
+            "const holdCount = c.met",
+            "await fire(o)"
+          ]
+        ],
+        "say": "several polls"
+      },
+      "voice": "Problem six, a thin market. A few dollars on an empty book should not fire someone's exit. Markets below a minimum depth are ignored. Triggers read the side of the book you could actually trade at: the YES bid for rises above, and the YES ask for falls below. And the line has to hold for several polls in a row before the keeper fires."
+    },
+    {
+      "id": "pmamm",
+      "view": "code",
+      "kicker": "On-chain odds",
+      "title": "Reading pm-AMM directly",
+      "file": "src/core/pmamm.ts",
+      "parts": [
+        [
+          "// Curve math follows",
+          "// before pricing"
+        ],
+        [
+          "export function marketState",
+          "return { x, y"
+        ]
+      ],
+      "steps": [
+        {
+          "say": "last accrual",
+          "lines": [
+            "// reserves are stored as of lastAccrualTs",
+            "const lLast"
+          ]
+        },
+        {
+          "say": "square root of the time left",
+          "lines": [
+            "const lEff = lZero * Math.sqrt"
+          ]
+        },
+        {
+          "say": "rescales to now",
+          "lines": [
+            "const scale =",
+            "* scale;"
+          ]
+        },
+        {
+          "say": "then prices",
+          "lines": [
+            "const price ="
+          ]
+        }
+      ],
+      "voice": "For on-chain odds, Sutli reads PREDICT's pm-AMM directly. One catch: the pool's reserves are stored as of the last accrual, and its liquidity shrinks with the square root of the time left. Price them as stored and quotes run a few percent rich. So Sutli rescales to now, then prices."
+    },
+    {
+      "id": "intake",
+      "view": "code",
+      "kicker": "Keeper intake",
+      "title": "Strict checks before storing an order",
+      "file": "src/core/order.ts",
+      "parts": [
+        [
+          "if (d.length !== 6)",
+          "Close request owner mismatch"
+        ]
+      ],
+      "steps": [
+        {
+          "say": "exactly six instructions",
+          "lines": [
+            "if (d.length !== 6)"
+          ]
+        },
+        {
+          "say": "under the cap",
+          "lines": [
+            "maxPriorityLamports"
+          ]
+        },
+        {
+          "say": "this exact position",
+          "lines": [
+            "Fifth instruction must pin"
+          ]
+        },
+        {
+          "say": "for this owner",
+          "lines": [
+            "Fee payer must be",
+            "Close request owner mismatch"
+          ]
+        }
+      ],
+      "voice": "Before the keeper stores any order, it checks the shape strictly: exactly six instructions in this order, the fee under the cap, the pin aimed at this exact position, and the close for this owner. Then it checks the nonce, and runs a clean simulation on mainnet."
+    },
+    {
+      "id": "fire",
+      "view": "url",
+      "url": "https://explorer.solana.com/tx/57o7EQrhEDgvmHxyadSjguMQV1d4hEeCgyUUP2qwCxiFh9qocRJWTwnDnre5c6RjR6PrydCqiGUVoPzik4x1gaay",
+      "scrollTo": "Advance Nonce",
+      "voice": "Here is that order on mainnet: the nonce advance, the guard memo, the Lighthouse check, and the close request, sent by the keeper exactly as signed."
+    },
+    {
+      "id": "fill",
+      "view": "url",
+      "url": "https://explorer.solana.com/tx/4aAZvhznpt1fugVz1QJQM3sEeEj59WWZvcp7rfKoFasGj7g6mZtG5pdxDwXHDW2fPWf9dJW7tzAqaVh9pfFARSLc",
+      "scrollTo": "Decrease Position|DecreasePosition",
+      "voice": "And Jupiter's own keeper filling the close, at its oracle price."
+    },
+    {
+      "id": "end",
+      "view": "card",
+      "kicker": "Solana Perps and Prediction Markets hackathon",
+      "title": "Sutli",
+      "lines": [
+        "Six problems, each fixed in a few lines, each proven on chain."
+      ],
+      "small": [
+        "{repo}",
+        "sutli-app.vercel.app"
+      ],
+      "voice": "That's Sutli. Six problems, each proven on chain. The code is open source on GitHub. Thanks for watching."
+    }
+  ]
+}
