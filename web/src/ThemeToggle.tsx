@@ -8,7 +8,9 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === "light" ? "light" : "dark"));
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--ground").trim());
+    // Both theme-color tags (one per system scheme) follow the page's theme, not the system's.
+    const ground = getComputedStyle(document.documentElement).getPropertyValue("--ground").trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", ground));
   }, [theme]);
   const next: Theme = theme === "light" ? "dark" : "light";
   const flip = () => {

@@ -8,11 +8,11 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="%THEME_LIGHT%" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="%THEME_DARK%" />
     <script>
-      // Set the theme before first paint: saved choice, else the system setting.
+      // Set the theme before first paint: the saved choice, else light (new visitors start in light mode).
       (function () {
         var t = null;
         try { t = localStorage.getItem("sutli.theme"); } catch (e) {}
-        if (t !== "light" && t !== "dark") t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        if (t !== "light" && t !== "dark") t = "light";
         document.documentElement.dataset.theme = t;
       })();
     </script>
